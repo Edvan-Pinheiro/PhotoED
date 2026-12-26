@@ -1,0 +1,167 @@
+<!DOCTYPE html><!--Base da plataforma do Sistema Edvan-Pinheiro PhotoED-----------|-->
+<html lang="pt-BR"><!------------------------------------------------------|-->
+<link rel="icon"href="/base/icons/PhotoEd-ico.png"type="image/x-icon"/><!--|-->
+<meta charset="UTF-8"><title>PhotoED</title><!-----------------------------|-->
+<meta name="viewport"content="width=device-width,initial-scale=1.0"><!-----|-->
+<meta name="copyright"content="© 2023 Edvan-Pinheiro"/><!-------------------------|-->
+<meta http-equiv="cache-control"content="no-cache"/><!---------------------|-->
+<meta name="description"content="Criador de imagens e algo mais"><!--------|-->
+<!--CSSs-------------------------------------------------------------------|-->
+<link rel="stylesheet" href="base/cssGeral.css"/><!------------------------|-->
+<!-------------------------------------------------------------------------|-->
+</head><!------------------------------------------------------------------|-->
+<body>
+    <div class="topbar">
+        <div>
+            <a href="#popup">Novo</a>
+            <a href="#">Menu 2</a>
+            <a href="#">Menu 3</a>
+            <a href="#">Menu 4</a>
+            <a href="#">Menu 5</a>
+        </div>
+        
+        <div id="toolbar">
+            <button class="btnSS">Salvar Imagem</button>
+            <button onclick="window.location.href='#sobre'">Sobre</button>
+            <button>Comunidade</button>
+        </div>
+    </div>
+
+    <div class="corpo">
+        <div id="sidebar">
+            <button>#</button>
+            <button>#</button>
+            <button>#</button>
+            <button>#</button>
+            <button>#</button>
+            <button>#</button>
+        </div>
+          
+        <div id="editor-container">
+            <div id="editor">
+                <span id="add" onclick="window.location.href='#popup'"></span>
+            </div>
+        </div>
+
+        <div id="sidebar1">
+            <div class="menu-container">
+                <div class="color-selector">
+                    <div id="colorPreview" class="color-preview"></div>
+                    <div class="controls">
+                        <div>
+                            <label for="redRange">Vermelho</label>
+                            <label for="greenRange">Verde</label>
+                            <label for="blueRange">Azul</label>
+                            <label for="alphaRange">Alpha</label>
+                        </div>
+
+                        <div>
+                            <input type="range" id="redRange" min="0" max="255" value="128">
+                            <input type="range" id="greenRange" min="0" max="255" value="128">
+                            <input type="range" id="blueRange" min="0" max="255" value="128">
+                            <input type="range" id="alphaRange" min="0" max="1" step="0.01" value="1">
+                        </div>
+                    </div>
+                
+                    <div id="colorCodes">
+                      <span id="rgbCode"></span>
+                      <span id="hexCode"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-container">
+                <div style="display: flex;">
+                    <p>Camadas:</p>
+                    <img id="addLayerButton" class="icon" width="18" src="base/icons/add.svg" style="margin: 0 6px; cursor: pointer;">
+                    <img id="removeLayerButton" width="18" src="base/icons/add.svg" style="filter: invert(50%); margin: 0 6px; cursor: pointer;">
+                </div>
+
+                <hr>
+
+                <div id="layersContainer">
+                    <div class="layer" style="background-color: rgb(68, 68, 68);">Conteúdo da Camada 0</div>
+                    <!-- Conteúdo da camada -->
+                </div>
+            </div>
+
+            <div class="menu-container">
+                <div class="cores"></div>
+            </div>
+        </div>
+    </div>
+    <!-------------------------------------------------------------------------|-->
+    <div class="overlay" id="popup">
+        <div class="popup">
+            <span class="popup-close" onclick="history.back()"></span>
+            <span class="popup-close" style="background-color:#FEBE2D;left:2rem;"></span>
+            <span class="popup-close" style="background-color:#27C73E;left:3.6rem;"></span>
+            <div class="popup-quote">Novo</div>
+            <div class="corpo">
+                <div class="menu-container">
+                    <label for="bgColor">Nome do projeto:</label>
+                    <input type="text" id="nomeProjeto" name="nome do projeto" placeholder="Imagenzinha">
+                    <label for="canvasWidth">Largura da imagem:</label>
+                    <input type="number" id="canvasWidth" name="canvasWidth" min="1" max="5000" value="1920" required>
+                    <label for="canvasHeight">Altura da imagem:</label>
+                    <input type="number" id="canvasHeight" name="canvasHeight" min="1" max="5000" value="1080" required>
+                    <label for="bgColor">Cor de Fundo:</label>
+                    <input type="color" id="bgColor" name="bgColor" value="#ffffff">
+                    <hr>
+                </div>
+                <div class="menu-container">
+                    <p>Dados do seu projeto:</p>
+                    <hr>
+                    <div class="prever"></div>
+                    <p>Nome: Super imagem<br>Largura: 1920px<br>Altura: 1080px<br>Cor: #FFFFFF</p>
+                </div>
+            </div>
+            <div>
+                <button onclick="createCanvas()">Criar Imagem</button>
+                <button onclick="history.back()">Canselar</button>
+                <button onclick="window.location.href='#sobre'">Sobre</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="overlay"id="sobre"><div class="popup"style="border-color:#C30851;">
+        <span class="popup-close" onclick="history.back()"></span>
+        <span class="popup-close"style="background-color:#FEBE2D;left:2rem;"></span>
+        <span class="popup-close"style="background-color:#27C73E;left:3.6rem;"></span>
+        <div class="popup-quote">Sobre o PhotoED</div>
+            <div class="menu-container"style="width:400px;">
+                <div class="credits-container">
+                    <div style="display:flex;">
+                        <img style="height:128px;padding:15px 0px;"src="base/icons/Logo-PhotoED-Linha_animated.svg" alt="Icone PhotoED">
+                        <div style="margin:0 15px;">
+                            <h1>PhotoED</h1>
+                            <p>PhotoED. Um simples e eficiente<br>sistema para criar imagens bem<br>rápido e facil de se aprender :)</p>
+                            <hr>
+                            <a style="color:#C30851;" href="https://Edvan-Pinheiro.com/">Edvan-Pinheiro.com</a>
+                        </div>
+                    </div>
+                    <p class="credit">Desenvolvido por Edvan Pinheiro</p>
+                </div>
+            </div>
+            <div>
+                <button onclick="history.back()">Voltar</button>
+                <button>Comunidade</button>
+                <button>Suporte</button>
+                <button>Tutoriais</button>
+            </div>
+        </div>
+    </div>
+
+</body>
+<footer>
+    <div>
+        <p>Statos e informações do sistema...</p>
+    </div>
+    <div id="toolbar">
+        <button>Desfazer</button>
+        <button>Refazer</button>
+    </div>
+</footer>
+<script src="base/camadas.js"></script>
+<script src="base/selecCor.js"></script>
+</html>
