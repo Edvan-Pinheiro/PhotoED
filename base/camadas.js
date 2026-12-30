@@ -1,40 +1,55 @@
-document.addEventListener("DOMContentLoaded", function() {
-    var addLayerButton = document.getElementById("addLayerButton");
-    var removeLayerButton = document.getElementById("removeLayerButton");
-    var layersContainer = document.getElementById("layersContainer");
+(function () {
+    const layersContainer = document.getElementById('layersContainer');
 
-    var layerCount = 0;
+    function render(layers, activeId, callbacks) {
+        if (!layersContainer) return;
+        layersContainer.innerHTML = '';
 
-    function getRandomColor() {
-        var component = Math.floor(Math.random() * 9); // Gera um número entre 0 e 8
-        var color = "#" + component.toString() + component.toString() + component.toString();
-        return color;
+        if (!layers || layers.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'layer-empty-msg';
+            empty.textContent = 'Nenhuma camada criada';
+            layersContainer.appendChild(empty);
+            return;
+        }
+
+        // Topmost layer rendered first visually
+        for (let i = layers.length - 1; i >= 0; i--) {
+            const layer = layers[i];
+            const row = document.createElement('div');
+            row.className = 'layer-content' + (layer.id === activeId ? ' active' : '');
+            row.dataset.layerId = String(layer.id);
+
+            const title = document.createElement('span');
+            title.className = 'layer-title';
+            title.textContent = layer.name;
+            title.title = layer.name;
+
+            const visBtn = document.createElement('button');
+            visBtn.type = 'button';
+            visBtn.className = 'layer-vis-btn' + (layer.visible ? '' : ' is-hidden');
+            visBtn.textContent = layer.visible ? 'Visivel' : 'Oculta';
+            visBtn.title = layer.visible ? 'Ocultar camada' : 'Mostrar camada';
+            visBtn.addEventListener('click', function (ev) {
+                ev.stopPropagation();
+                if (callbacks && callbacks.onToggleVisibility) {
+                    callbacks.onToggleVisibility(layer.id);
+                }
+            });
+
+            row.addEventListener('click', function () {
+                if (callbacks && callbacks.onSelect) {
+                    callbacks.onSelect(layer.id);
+                }
+            });
+
+            row.appendChild(title);
+            row.appendChild(visBtn);
+            layersContainer.appendChild(row);
+        }
     }
 
-    addLayerButton.addEventListener("click", function() {
-        layerCount++;
-        var newLayer = document.createElement("div");
-        newLayer.textContent = "Conteúdo da Camada " + layerCount;
-        newLayer.classList.add("layer"); // Adiciona a classe "layer"
-
-        // Adiciona evento de clique para remover a camada selecionada
-        newLayer.addEventListener("click", function() {
-            layersContainer.removeChild(newLayer);
-            layerCount--;
-        });
-
-        var randomColor = getRandomColor();
-        newLayer.style.backgroundColor = randomColor;
-
-        layersContainer.appendChild(newLayer);
-    });
-
-    removeLayerButton.addEventListener("click", function() {
-        // Remova a última camada apenas se houver camadas para remover
-        if (layerCount > 0) {
-            var lastLayer = layersContainer.lastElementChild;
-            layersContainer.removeChild(lastLayer);
-            layerCount--;
-        }
-    });
-});
+    window.PhotoEDLayersUI = {
+        render: render
+    };
+})();

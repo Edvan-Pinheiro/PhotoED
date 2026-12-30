@@ -1,74 +1,99 @@
-document.addEventListener('DOMContentLoaded', function () {
+(function () {
     const colorPreview = document.getElementById('colorPreview');
     const redRange = document.getElementById('redRange');
     const greenRange = document.getElementById('greenRange');
     const blueRange = document.getElementById('blueRange');
     const alphaRange = document.getElementById('alphaRange');
+    const redVal = document.getElementById('redVal');
+    const greenVal = document.getElementById('greenVal');
+    const blueVal = document.getElementById('blueVal');
+    const alphaVal = document.getElementById('alphaVal');
     const rgbCode = document.getElementById('rgbCode');
     const hexCode = document.getElementById('hexCode');
-    var cores = document.querySelector(".cores");
+    const coresContainer = document.querySelector('.cores');
 
-    function updateColorPreview() {
-        const redValue = redRange.value;
-        const greenValue = greenRange.value;
-        const blueValue = blueRange.value;
-        const alphaValue = alphaRange.value;
-
-        const color = `rgba(${redValue}, ${greenValue}, ${blueValue}, ${alphaValue})`;
-        colorPreview.style.background = color;
-
-        const rgba = `rgba:${redValue},${greenValue},${blueValue},${alphaValue}`;
-        const hex = `Hex:#${rgbToHex(redValue)}${rgbToHex(greenValue)}${rgbToHex(blueValue)}${alphaToHex(alphaValue)}`;
-
-        rgbCode.textContent = rgba;
-        hexCode.textContent = hex;
+    function componentToHex(value) {
+        const clamped = Math.max(0, Math.min(255, Math.round(value)));
+        return clamped.toString(16).padStart(2, '0').toUpperCase();
     }
 
-    function rgbToHex(value) {
-        const hex = Number(value).toString(16).toUpperCase();
-        return hex.length === 1 ? `0${hex}` : hex;
+    function rgbaToHex(r, g, b, a) {
+        const alphaByte = Math.round(Math.max(0, Math.min(1, a)) * 255);
+        return '#' + componentToHex(r) + componentToHex(g) + componentToHex(b) + componentToHex(alphaByte);
     }
 
-    function alphaToHex(alpha) {
-        const hex = Math.round(alpha * 255).toString(16).toUpperCase();
-        return hex.length === 1 ? `0${hex}` : hex;
+    function getState() {
+        return {
+            r: parseInt(redRange.value, 10) || 0,
+            g: parseInt(greenRange.value, 10) || 0,
+            b: parseInt(blueRange.value, 10) || 0,
+            a: parseFloat(alphaRange.value)
+        };
     }
 
-    function updateColorControls(color) {
-        var rgb = color.match(/\d+/g);
-        redRange.value = rgb[0];
-        greenRange.value = rgb[1];
-        blueRange.value = rgb[2];
-        alphaRange.value = 1;
+    function updateColor() {
+        const state = getState();
+        const rgba = 'rgba(' + state.r + ', ' + state.g + ', ' + state.b + ', ' + state.a + ')';
+        const hex = rgbaToHex(state.r, state.g, state.b, state.a);
 
-        updateColorPreview();
+        colorPreview.style.backgroundColor = rgba;
+        redVal.textContent = String(state.r);
+        greenVal.textContent = String(state.g);
+        blueVal.textContent = String(state.b);
+        alphaVal.textContent = state.a.toFixed(2);
+        rgbCode.textContent = 'rgba: ' + state.r + ', ' + state.g + ', ' + state.b + ', ' + state.a;
+        hexCode.textContent = 'Hex: ' + hex;
+
+        window.dispatchEvent(new CustomEvent('photoed:colorchange', {
+            detail: { r: state.r, g: state.g, b: state.b, a: state.a, rgba: rgba, hex: hex }
+        }));
     }
 
-    function setupColorPaletteClickEvent(colorPalette) {
-        colorPalette.addEventListener("click", function () {
-            updateColorControls(colorPalette.style.backgroundColor);
-        });
+    function setRgba(r, g, b, a) {
+        redRange.value = String(Math.max(0, Math.min(255, r)));
+        greenRange.value = String(Math.max(0, Math.min(255, g)));
+        blueRange.value = String(Math.max(0, Math.min(255, b)));
+        alphaRange.value = String(typeof a === 'number' ? Math.max(0, Math.min(1, a)) : 1);
+        updateColor();
     }
 
-    // Gera todas as combinações possíveis de cores RGB
-    for (var r = 0; r <= 255; r += 32) {
-        for (var g = 0; g <= 255; g += 32) {
-            for (var b = 0; b <= 255; b += 32) {
-                var colorPalette = document.createElement("div");
-                colorPalette.classList.add("color-palette");
-                colorPalette.style.backgroundColor = `rgb(${r},${g},${b})`;
-
-                setupColorPaletteClickEvent(colorPalette);
-
-                cores.appendChild(colorPalette);
+    function buildPalette() {
+        if (!coresContainer) return;
+        const fragment = document.createDocumentFragment();
+        for (let r = 0; r < 256; r += 32) {
+            for (let g = 0; g < 256; g += 32) {
+                for (let b = 0; b < 256; b += 32) {
+                    const swatch = document.createElement('button');
+                    swatch.type = 'button';
+                    swatch.className = 'cor';
+                    swatch.style.backgroundColor = 'rgb(' + r + ', ' + g + ', ' + b + ')';
+                    swatch.title = 'RGB(' + r + ', ' + g + ', ' + b + ')';
+                    swatch.setAttribute('aria-label', swatch.title);
+                    swatch.addEventListener('click', function () {
+                        setRgba(r, g, b, 1);
+                    });
+                    fragment.appendChild(swatch);
+                }
             }
         }
+        coresContainer.innerHTML = '';
+        coresContainer.appendChild(fragment);
     }
 
-    updateColorControls(cores.firstElementChild.style.backgroundColor);
+    redRange.addEventListener('input', updateColor);
+    greenRange.addEventListener('input', updateColor);
+    blueRange.addEventListener('input', updateColor);
+    alphaRange.addEventListener('input', updateColor);
 
-    redRange.addEventListener('input', updateColorPreview);
-    greenRange.addEventListener('input', updateColorPreview);
-    blueRange.addEventListener('input', updateColorPreview);
-    alphaRange.addEventListener('input', updateColorPreview);
-});
+    buildPalette();
+    updateColor();
+
+    window.PhotoEDColor = {
+        getState: getState,
+        getRgbaString: function () {
+            const s = getState();
+            return 'rgba(' + s.r + ', ' + s.g + ', ' + s.b + ', ' + s.a + ')';
+        },
+        setRgba: setRgba
+    };
+})();

@@ -1,167 +1,309 @@
-<!DOCTYPE html><!--Base da plataforma do Sistema Edvan-Pinheiro PhotoED-----------|-->
-<html lang="pt-BR"><!------------------------------------------------------|-->
-<link rel="icon"href="/base/icons/PhotoEd-ico.png"type="image/x-icon"/><!--|-->
-<meta charset="UTF-8"><title>PhotoED</title><!-----------------------------|-->
-<meta name="viewport"content="width=device-width,initial-scale=1.0"><!-----|-->
-<meta name="copyright"content="© 2023 Edvan-Pinheiro"/><!-------------------------|-->
-<meta http-equiv="cache-control"content="no-cache"/><!---------------------|-->
-<meta name="description"content="Criador de imagens e algo mais"><!--------|-->
-<!--CSSs-------------------------------------------------------------------|-->
-<link rel="stylesheet" href="base/cssGeral.css"/><!------------------------|-->
-<!-------------------------------------------------------------------------|-->
-</head><!------------------------------------------------------------------|-->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edvan-Pinheiro | PhotoED</title>
+    <link rel="icon" href="base/icons/PhotoEd-ico.png" type="image/png">
+    <link rel="stylesheet" href="base/cssGeral.css">
+</head>
 <body>
-    <div class="topbar">
-        <div>
-            <a href="#popup">Novo</a>
-            <a href="#">Menu 2</a>
-            <a href="#">Menu 3</a>
-            <a href="#">Menu 4</a>
-            <a href="#">Menu 5</a>
-        </div>
-        
-        <div id="toolbar">
-            <button class="btnSS">Salvar Imagem</button>
-            <button onclick="window.location.href='#sobre'">Sobre</button>
-            <button>Comunidade</button>
-        </div>
-    </div>
 
-    <div class="corpo">
-        <div id="sidebar">
-            <button>#</button>
-            <button>#</button>
-            <button>#</button>
-            <button>#</button>
-            <button>#</button>
-            <button>#</button>
+    <header class="topbar">
+        <div class="topbar-nav">
+            <span class="brand-badge">PhotoED</span>
+            <a href="#popup" id="navNewBtn" class="topbar-action">Novo</a>
+            <button type="button" id="navOpenBtn" class="topbar-action">Abrir Foto</button>
+            <button type="button" id="navAddImageLayerBtn" class="topbar-action" disabled>Adicionar Foto</button>
+            <button type="button" id="navAdjustBtn" class="topbar-action">Ajustes e Filtros</button>
         </div>
-          
-        <div id="editor-container">
+
+        <div id="toolbar" class="header-toolbar">
+            <button type="button" id="saveImageBtn" class="toolbar-primary" disabled>Salvar Imagem</button>
+            <a href="#sobre">Sobre</a>
+            <a href="https://edvan.org/projetos/photoed/" target="_blank" rel="noopener noreferrer">Site</a>
+        </div>
+    </header>
+
+    <input type="file" id="imageFileInput" class="sr-file-input" accept="image/*" aria-label="Selecionar imagem">
+
+    <main class="corpo">
+        <nav id="sidebar" aria-label="Ferramentas de edicao">
+            <button type="button" class="tool-btn active" data-tool="move" title="Mover camada (V)" aria-label="Mover camada">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 3h-2v6h6V9l3 3-3 3v-2h-6v6h2l-3 3-3-3h2v-6H5v2l-3-3 3-3v2h6V5H9l3-3z"/></svg>
+            </button>
+            <button type="button" class="tool-btn" data-tool="brush" title="Pincel (B)" aria-label="Pincel">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14c-1.66 0-3 1.34-3 3 0 1.31-1.16 2-2 2 .92 1.22 2.49 2 4 2 2.21 0 4-1.79 4-4 0-1.66-1.34-3-3-3zm13.71-9.37l-1.34-1.34a1 1 0 0 0-1.41 0L9 12.25 11.75 15l8.96-8.96a1 1 0 0 0 0-1.41z"/></svg>
+            </button>
+            <button type="button" class="tool-btn" data-tool="eraser" title="Borracha (E)" aria-label="Borracha">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.24 3.56l4.95 4.94a2 2 0 0 1 0 2.83L12.7 19.8H21v2H6.59l-3.78-3.78a2 2 0 0 1 0-2.83L13.41 3.56a2 2 0 0 1 2.83 0zM4.22 16.61l3.17 3.19h2.48l4.02-4.02-6.36-6.36-3.31 3.31a.5.5 0 0 0 0 .71l0 3.17z"/></svg>
+            </button>
+            <button type="button" class="tool-btn" data-tool="rect" title="Retangulo (R)" aria-label="Retangulo">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1 2v10h14V7H5z"/></svg>
+            </button>
+            <button type="button" class="tool-btn" data-tool="fill" title="Preencher camada com a cor ativa (G)" aria-label="Preencher camada">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.56 8.94L7.62 0 6.21 1.41l2.38 2.38-5.15 5.15a1.49 1.49 0 0 0 0 2.12l5.5 5.5c.29.29.68.44 1.06.44s.77-.15 1.06-.44l5.5-5.5a1.49 1.49 0 0 0 0-2.12zM5.21 10L10 5.21 14.79 10H5.21zM19 11.5s-2 2.17-2 3.5a2 2 0 1 0 4 0c0-1.33-2-3.5-2-3.5z"/></svg>
+            </button>
+            <button type="button" class="tool-btn" data-tool="text" title="Texto (T)" aria-label="Texto">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v3h5.5v12h3V7H19V4H5z"/></svg>
+            </button>
+            <button type="button" class="tool-btn" data-tool="crop" title="Cortar imagem (C)" aria-label="Cortar imagem">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 15h2V7a2 2 0 0 0-2-2H9v2h8v8zM7 17V1H5v4H1v2h4v10a2 2 0 0 0 2 2h10v4h2v-4h4v-2H7z"/></svg>
+            </button>
+        </nav>
+
+        <section id="editor-container" aria-label="Area de edicao">
+            <div id="workspace-bar">
+                <div class="ws-group">
+                    <span class="ws-pill" id="activeToolLabel">Ferramenta: Mover</span>
+                    <label class="ws-inline" for="toolSizeRange">
+                        <span>Tam:</span>
+                        <input type="range" id="toolSizeRange" min="2" max="64" value="14">
+                        <span id="toolSizeValue">14px</span>
+                    </label>
+                </div>
+
+                <div class="ws-group">
+                    <button type="button" id="rotateBtn" class="ws-btn" disabled title="Girar 90 graus">Girar 90</button>
+                    <button type="button" id="flipHBtn" class="ws-btn" disabled title="Espelhar horizontalmente">Espelhar H</button>
+                    <button type="button" id="toggleFiltersBtn" class="ws-btn">Ajustes</button>
+                </div>
+
+                <div class="ws-group ws-zoom">
+                    <button type="button" id="zoomOutBtn" class="ws-btn" disabled title="Diminuir zoom">-</button>
+                    <span id="zoomReadout">100%</span>
+                    <button type="button" id="zoomInBtn" class="ws-btn" disabled title="Aumentar zoom">+</button>
+                    <button type="button" id="zoomFitBtn" class="ws-btn" disabled title="Ajustar na tela">Ajustar</button>
+                </div>
+            </div>
+
+            <div id="textOptionsBar" class="context-bar hidden">
+                <label for="textInputField">Texto:</label>
+                <input type="text" id="textInputField" value="PhotoED" maxlength="80" placeholder="Digite o texto...">
+                <label for="textFontSize">Fonte:</label>
+                <input type="number" id="textFontSize" value="36" min="12" max="160">
+                <span class="context-hint">Clique sobre a imagem para carimbar o texto na camada ativa</span>
+            </div>
+
+            <div id="cropOptionsBar" class="context-bar hidden">
+                <span id="cropReadout">Arraste sobre a imagem para selecionar a area de corte</span>
+                <button type="button" id="applyCropBtn" class="ws-btn ws-accent" disabled>Aplicar Corte</button>
+                <button type="button" id="cancelCropBtn" class="ws-btn">Cancelar</button>
+            </div>
+
+            <div id="filtersPanel" class="hidden" aria-label="Ajustes e Filtros">
+                <div class="filters-grid">
+                    <label class="filter-item" for="filterBrightness">
+                        <span>Brilho <strong id="valBrightness">100%</strong></span>
+                        <input type="range" id="filterBrightness" min="40" max="200" value="100">
+                    </label>
+                    <label class="filter-item" for="filterContrast">
+                        <span>Contraste <strong id="valContrast">100%</strong></span>
+                        <input type="range" id="filterContrast" min="40" max="200" value="100">
+                    </label>
+                    <label class="filter-item" for="filterSaturation">
+                        <span>Saturacao <strong id="valSaturation">100%</strong></span>
+                        <input type="range" id="filterSaturation" min="0" max="250" value="100">
+                    </label>
+                    <label class="filter-item" for="filterBlur">
+                        <span>Desfoque <strong id="valBlur">0px</strong></span>
+                        <input type="range" id="filterBlur" min="0" max="12" step="0.5" value="0">
+                    </label>
+                </div>
+                <div class="filters-presets">
+                    <span class="presets-label">Filtros:</span>
+                    <button type="button" class="preset-btn active" data-preset="none">Normal</button>
+                    <button type="button" class="preset-btn" data-preset="grayscale">P e B</button>
+                    <button type="button" class="preset-btn" data-preset="sepia">Sepia</button>
+                    <button type="button" class="preset-btn" data-preset="invert">Inverter</button>
+                    <button type="button" class="preset-btn" data-preset="vintage">Vintage</button>
+                    <button type="button" id="resetFiltersBtn" class="ws-btn">Resetar</button>
+                    <button type="button" id="applyFiltersBtn" class="ws-btn ws-accent">Aplicar</button>
+                </div>
+            </div>
+
             <div id="editor">
-                <span id="add" onclick="window.location.href='#popup'"></span>
-            </div>
-        </div>
-
-        <div id="sidebar1">
-            <div class="menu-container">
-                <div class="color-selector">
-                    <div id="colorPreview" class="color-preview"></div>
-                    <div class="controls">
-                        <div>
-                            <label for="redRange">Vermelho</label>
-                            <label for="greenRange">Verde</label>
-                            <label for="blueRange">Azul</label>
-                            <label for="alphaRange">Alpha</label>
-                        </div>
-
-                        <div>
-                            <input type="range" id="redRange" min="0" max="255" value="128">
-                            <input type="range" id="greenRange" min="0" max="255" value="128">
-                            <input type="range" id="blueRange" min="0" max="255" value="128">
-                            <input type="range" id="alphaRange" min="0" max="1" step="0.01" value="1">
+                <div id="emptyState">
+                    <a href="#popup" id="add" title="Criar novo canvas" aria-label="Criar novo canvas"></a>
+                    <div class="empty-actions">
+                        <p>Crie um canvas em branco ou abra uma imagem real para editar.</p>
+                        <div class="empty-buttons">
+                            <a href="#popup" class="cta-btn">Novo Projeto</a>
+                            <button type="button" id="emptyOpenBtn" class="cta-btn cta-secondary">Abrir Foto</button>
                         </div>
                     </div>
-                
-                    <div id="colorCodes">
-                      <span id="rgbCode"></span>
-                      <span id="hexCode"></span>
+                </div>
+
+                <div id="canvasViewport" class="hidden">
+                    <div id="canvasWrapper">
+                        <canvas id="mainCanvas"></canvas>
+                        <canvas id="overlayCanvas"></canvas>
                     </div>
                 </div>
             </div>
+        </section>
 
-            <div class="menu-container">
-                <div style="display: flex;">
-                    <p>Camadas:</p>
-                    <img id="addLayerButton" class="icon" width="18" src="base/icons/add.svg" style="margin: 0 6px; cursor: pointer;">
-                    <img id="removeLayerButton" width="18" src="base/icons/add.svg" style="filter: invert(50%); margin: 0 6px; cursor: pointer;">
+        <aside id="sidebar1" aria-label="Cores e Camadas">
+            <div class="menu-container color-selector">
+                <div class="color-preview" id="colorPreview"></div>
+                <div class="controls">
+                    <label for="redRange">Vermelho</label>
+                    <input type="range" id="redRange" min="0" max="255" value="195">
+                    <span class="range-val" id="redVal">195</span>
+
+                    <label for="greenRange">Verde</label>
+                    <input type="range" id="greenRange" min="0" max="255" value="8">
+                    <span class="range-val" id="greenVal">8</span>
+
+                    <label for="blueRange">Azul</label>
+                    <input type="range" id="blueRange" min="0" max="255" value="81">
+                    <span class="range-val" id="blueVal">81</span>
+
+                    <label for="alphaRange">Alpha</label>
+                    <input type="range" id="alphaRange" min="0" max="1" step="0.01" value="1">
+                    <span class="range-val" id="alphaVal">1.00</span>
                 </div>
+                <div class="color-codes" id="colorCodes">
+                    <span id="rgbCode">rgba: 195, 8, 81, 1</span>
+                    <span id="hexCode">Hex: #C30851FF</span>
+                </div>
+            </div>
 
+            <div class="menu-container layers-panel">
+                <div class="camadas">
+                    <span>Camadas:</span>
+                    <div class="camadas-actions">
+                        <button type="button" id="addLayerButton" title="Adicionar camada">
+                            <img src="base/icons/add.svg" alt="Adicionar">
+                        </button>
+                        <button type="button" id="removeLayerButton" title="Remover camada ativa">
+                            <img src="base/icons/remove.svg" alt="Remover">
+                        </button>
+                    </div>
+                </div>
                 <hr>
-
                 <div id="layersContainer">
-                    <div class="layer" style="background-color: rgb(68, 68, 68);">Conteúdo da Camada 0</div>
-                    <!-- Conteúdo da camada -->
+                    <div class="layer-empty-msg">Nenhuma camada criada</div>
                 </div>
             </div>
 
-            <div class="menu-container">
+            <div class="menu-container cores-container">
                 <div class="cores"></div>
             </div>
-        </div>
-    </div>
-    <!-------------------------------------------------------------------------|-->
-    <div class="overlay" id="popup">
-        <div class="popup">
-            <span class="popup-close" onclick="history.back()"></span>
-            <span class="popup-close" style="background-color:#FEBE2D;left:2rem;"></span>
-            <span class="popup-close" style="background-color:#27C73E;left:3.6rem;"></span>
-            <div class="popup-quote">Novo</div>
-            <div class="corpo">
-                <div class="menu-container">
-                    <label for="bgColor">Nome do projeto:</label>
-                    <input type="text" id="nomeProjeto" name="nome do projeto" placeholder="Imagenzinha">
-                    <label for="canvasWidth">Largura da imagem:</label>
-                    <input type="number" id="canvasWidth" name="canvasWidth" min="1" max="5000" value="1920" required>
-                    <label for="canvasHeight">Altura da imagem:</label>
-                    <input type="number" id="canvasHeight" name="canvasHeight" min="1" max="5000" value="1080" required>
-                    <label for="bgColor">Cor de Fundo:</label>
-                    <input type="color" id="bgColor" name="bgColor" value="#ffffff">
-                    <hr>
-                </div>
-                <div class="menu-container">
-                    <p>Dados do seu projeto:</p>
-                    <hr>
-                    <div class="prever"></div>
-                    <p>Nome: Super imagem<br>Largura: 1920px<br>Altura: 1080px<br>Cor: #FFFFFF</p>
-                </div>
-            </div>
-            <div>
-                <button onclick="createCanvas()">Criar Imagem</button>
-                <button onclick="history.back()">Canselar</button>
-                <button onclick="window.location.href='#sobre'">Sobre</button>
-            </div>
-        </div>
-    </div>
+        </aside>
+    </main>
 
-    <div class="overlay"id="sobre"><div class="popup"style="border-color:#C30851;">
-        <span class="popup-close" onclick="history.back()"></span>
-        <span class="popup-close"style="background-color:#FEBE2D;left:2rem;"></span>
-        <span class="popup-close"style="background-color:#27C73E;left:3.6rem;"></span>
-        <div class="popup-quote">Sobre o PhotoED</div>
-            <div class="menu-container"style="width:400px;">
-                <div class="credits-container">
-                    <div style="display:flex;">
-                        <img style="height:128px;padding:15px 0px;"src="base/icons/Logo-PhotoED-Linha_animated.svg" alt="Icone PhotoED">
-                        <div style="margin:0 15px;">
-                            <h1>PhotoED</h1>
-                            <p>PhotoED. Um simples e eficiente<br>sistema para criar imagens bem<br>rápido e facil de se aprender :)</p>
-                            <hr>
-                            <a style="color:#C30851;" href="https://Edvan-Pinheiro.com/">Edvan-Pinheiro.com</a>
+    <div id="popup" class="overlay">
+        <div class="popup">
+            <h2>Novo Projeto</h2>
+            <a class="close" href="#" aria-label="Fechar">x</a>
+            <div class="content">
+                <form id="canvasForm">
+                    <label for="nomeProjeto">Nome do Projeto:</label>
+                    <input type="text" id="nomeProjeto" value="Projeto PhotoED" required>
+
+                    <div class="form-row">
+                        <div>
+                            <label for="canvasWidth">Largura (px):</label>
+                            <input type="number" id="canvasWidth" value="800" min="16" max="4096" required>
+                        </div>
+                        <div>
+                            <label for="canvasHeight">Altura (px):</label>
+                            <input type="number" id="canvasHeight" value="600" min="16" max="4096" required>
                         </div>
                     </div>
-                    <p class="credit">Desenvolvido por Edvan Pinheiro</p>
-                </div>
-            </div>
-            <div>
-                <button onclick="history.back()">Voltar</button>
-                <button>Comunidade</button>
-                <button>Suporte</button>
-                <button>Tutoriais</button>
+
+                    <div class="form-row form-bg-row">
+                        <div>
+                            <label for="bgColor">Cor de Fundo:</label>
+                            <input type="color" id="bgColor" value="#ffffff" required>
+                        </div>
+                        <label class="checkbox-inline" for="bgTransparent">
+                            <input type="checkbox" id="bgTransparent">
+                            <span>Fundo transparente</span>
+                        </label>
+                    </div>
+
+                    <div class="prever">
+                        <strong id="previewTitle">Projeto PhotoED</strong>
+                        <span id="previewMeta">800 x 600 px</span>
+                    </div>
+
+                    <div class="popup-actions">
+                        <button type="button" id="createCanvasBtn" onclick="createCanvas()">Criar Imagem</button>
+                        <a class="close-btn" href="#">Cancelar</a>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
 
+    <div id="exportModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
+        <div class="popup modal-card">
+            <h2 id="exportTitle">Exportar Imagem</h2>
+            <button type="button" id="closeExportX" class="close" aria-label="Fechar">x</button>
+            <div class="content">
+                <form id="exportForm">
+                    <label for="exportFileName">Nome do Arquivo:</label>
+                    <input type="text" id="exportFileName" value="projeto-photoed" required>
+
+                    <label for="exportFormat">Formato:</label>
+                    <select id="exportFormat">
+                        <option value="image/png">PNG (Sem perdas e transparencia)</option>
+                        <option value="image/jpeg">JPG (Arquivo leve para web)</option>
+                    </select>
+
+                    <div id="jpgQualityWrap" class="hidden">
+                        <label for="exportQuality">Qualidade JPG (<span id="exportQualityVal">92%</span>):</label>
+                        <input type="range" id="exportQuality" min="0.2" max="1" step="0.02" value="0.92">
+                    </div>
+
+                    <div class="prever">
+                        <strong>Resolucao final</strong>
+                        <span id="exportDimensions">0 x 0 px</span>
+                    </div>
+
+                    <div class="popup-actions">
+                        <button type="button" id="confirmExportBtn">Baixar Imagem</button>
+                        <button type="button" id="closeExportBtn" class="close-btn">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="sobre" class="overlay">
+        <div class="popup popup-sobre">
+            <h2>Sobre o PhotoED</h2>
+            <a class="close" href="#" aria-label="Fechar">x</a>
+            <div class="content">
+                <div id="sobre-imagem">
+                    <img src="base/icons/Logo-PhotoED-Linha_animated.svg" alt="Logo animado PhotoED">
+                </div>
+                <h3>Sistema Edvan-Pinheiro | PhotoED</h3>
+                <p>Editor web de imagens com camadas, desenho, texto, corte, filtros em tempo real e exportacao PNG/JPG desenvolvido em HTML5 Canvas e JavaScript.</p>
+                <div class="sobre-links">
+                    <a href="https://edvan.org/projetos/photoed/" target="_blank" rel="noopener noreferrer">edvan.org/projetos/photoed</a>
+                    <a href="https://github.com/Edvan-Pinheiro/PhotoED" target="_blank" rel="noopener noreferrer">GitHub PhotoED</a>
+                    <a href="https://edvan.org/" target="_blank" rel="noopener noreferrer">edvan.org</a>
+                </div>
+                <div class="popup-actions">
+                    <a class="close-btn" href="#">Fechar</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p id="statusBar">Status: Pronto. Crie um novo canvas ou abra uma foto.</p>
+        <div class="footer-toolbar">
+            <button type="button" id="undoBtn" disabled title="Desfazer (Ctrl+Z)">Desfazer</button>
+            <button type="button" id="redoBtn" disabled title="Refazer (Ctrl+Y)">Refazer</button>
+        </div>
+    </footer>
+
+    <script src="base/selecCor.js"></script>
+    <script src="base/camadas.js"></script>
+    <script src="base/editor.js"></script>
 </body>
-<footer>
-    <div>
-        <p>Statos e informações do sistema...</p>
-    </div>
-    <div id="toolbar">
-        <button>Desfazer</button>
-        <button>Refazer</button>
-    </div>
-</footer>
-<script src="base/camadas.js"></script>
-<script src="base/selecCor.js"></script>
 </html>
